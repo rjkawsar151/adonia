@@ -137,6 +137,9 @@ $siteLogo = getSetting($pdo, 'site_logo');
     <link rel="stylesheet" href="assets/css/custom.css">
 
     <!-- Meta Pixel Code -->
+    <?php
+    $metaPixelId = getenv('META_PIXEL_ID') ?: '1365954288003879';
+    ?>
     <script>
     !function(f,b,e,v,n,t,s)
     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -146,13 +149,14 @@ $siteLogo = getSetting($pdo, 'site_logo');
     t.src=v;s=b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '1365954288003879');
+    fbq('init', '<?= htmlspecialchars($metaPixelId) ?>');
     fbq('track', 'PageView');
     </script>
     <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=1365954288003879&ev=PageView&noscript=1"
+    src="https://www.facebook.com/tr?id=<?= htmlspecialchars($metaPixelId) ?>&ev=PageView&noscript=1"
     /></noscript>
     <!-- End Meta Pixel Code -->
+
 </head>
 
 <body class="font-poppins bg-pink-50 text-gray-800 overflow-x-hidden">

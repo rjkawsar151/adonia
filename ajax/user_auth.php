@@ -73,6 +73,18 @@ if ($action === 'verify_register') {
         $_SESSION['user_email'] = $data['email'];
         $_SESSION['user_role'] = 'customer';
         unset($_SESSION['reg_data']);
+
+        // Trigger Conversions API event: CompleteRegistration
+        @require_once '../includes/meta_capi_helper.php';
+        if (function_exists('send_meta_capi_event')) {
+            $userData = [
+                'email' => $_SESSION['user_email'],
+                'phone' => $data['phone'],
+                'full_name' => $_SESSION['user_name']
+            ];
+            send_meta_capi_event('CompleteRegistration', $userData);
+        }
+
         echo json_encode(['success' => true]);
     } else {
         echo json_encode(['success' => false, 'message' => 'Final registration failed.']);
@@ -149,6 +161,16 @@ if ($action === 'google_login') {
             $stmt->execute([$name, $email, $google_id]);
             $userId = $pdo->lastInsertId();
             $role = 'customer';
+
+            // Trigger Conversions API event: CompleteRegistration
+            @require_once '../includes/meta_capi_helper.php';
+            if (function_exists('send_meta_capi_event')) {
+                $userData = [
+                    'email' => $email,
+                    'full_name' => $name
+                ];
+                send_meta_capi_event('CompleteRegistration', $userData);
+            }
         } else {
             // Login existing user, update google_id if missing
             if (empty($user['google_id'])) {

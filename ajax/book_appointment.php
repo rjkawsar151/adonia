@@ -57,7 +57,10 @@ try {
     @require_once '../includes/mail_helper.php';
     @require_once '../config/auth.php';
 
+    @require_once '../includes/meta_capi_helper.php';
+
     $appointmentData = [
+
         'client_name'      => $name,
         'client_email'     => $email,
         'client_phone'     => $phone,
@@ -96,6 +99,20 @@ try {
              "Date: $date\n" .
              "Time: $time" . $notesLine;
     $waLink = "https://wa.me/" . preg_replace('/\D/', '', $adminPhone) . "?text=" . urlencode($waMsg);
+
+    // Trigger Conversions API event: Schedule
+    if (function_exists('send_meta_capi_event')) {
+        $userData = [
+            'email' => $email,
+            'phone' => $phone,
+            'full_name' => $name
+        ];
+        $customData = [
+            'content_name' => $svcName,
+            'content_type' => 'product'
+        ];
+        send_meta_capi_event('Schedule', $userData, $customData);
+    }
 
     sendResponse(true, 'Appointment booked! We will confirm shortly.', ['whatsapp_link' => $waLink]);
 

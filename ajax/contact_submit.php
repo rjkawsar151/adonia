@@ -21,4 +21,16 @@ if (empty($name) || empty($message)) {
 $stmt = $pdo->prepare("INSERT INTO contacts (name, email, phone, subject, message) VALUES (?, ?, ?, ?, ?)");
 $stmt->execute([$name, $email, $phone, $subject, $message]);
 
+// Trigger Conversions API event: Contact
+@require_once '../includes/meta_capi_helper.php';
+if (function_exists('send_meta_capi_event')) {
+    $userData = [
+        'email' => $email,
+        'phone' => $phone,
+        'full_name' => $name
+    ];
+    send_meta_capi_event('Contact', $userData);
+}
+
 echo json_encode(['success' => true, 'message' => 'Your message has been sent! We will reply shortly.']);
+
