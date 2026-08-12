@@ -1,0 +1,27 @@
+RewriteEngine On
+
+# 1. Redirect index.php or index to base directory
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+(?:[^/]+/)*(index|index\.php)[\s?] [NC]
+RewriteRule ^(index|index\.php)$ ./ [R=301,L]
+
+# 2. Redirect admin/ or admin to admin/dashboard
+RewriteRule ^admin/?$ admin/dashboard [R=301,L]
+
+# 3. Redirect any direct .php request (except ajax) to its clean URL
+RewriteCond %{REQUEST_URI} !/ajax/ [NC]
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+(.*)\.php[\s?] [NC]
+RewriteRule ^(.*)\.php$ /%1 [R=301,L]
+
+# 4. Serve sitemap.xml dynamically from sitemap.php
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# 5. Internal rewrite: Clean URL to .php file if it exists
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.*)$ $1.php [L]
+
+# 6. Fallback internally to 404.php for any non-existent URLs
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^.*$ 404.php [L]

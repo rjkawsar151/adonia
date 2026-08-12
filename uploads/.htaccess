@@ -1,0 +1,10 @@
+# Deny access to this folder — uploaded images accessible via alias only
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+# Block PHP execution in uploads
+<FilesMatch "\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>

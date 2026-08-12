@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://adonia.com.bd/sitemap.xml
